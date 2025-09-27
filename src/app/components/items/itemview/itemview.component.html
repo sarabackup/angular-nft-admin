@@ -1,0 +1,220 @@
+<div class="listcontainer">
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="card">
+        <div class="card-header">
+          View Item
+          <div class="card-header-actions">
+            <button class="btn-sm btn btn-primary" *ngIf="is_owner && itemInfo.status=='inactive' && !itemInfo.is_mint"
+              (click)="getTokennumber();">{{buttonTxt}}</button>&nbsp;
+            <button class="btn-sm btn btn-primary" *ngIf="is_owner && itemInfo.status=='inactive' && itemInfo.is_mint"
+              (click)="showPriceModal(itemInfo)">{{buttonTxt}}</button>&nbsp;
+            <button class="btn-sm btn btn-primary" *ngIf="is_owner && itemInfo.status=='active' && !itemInfo.is_copies"
+              (click)="showPriceModal(itemInfo)">Update Price</button>&nbsp;
+            <button type="button" class="btn btn-sm btn-dark" (click)="redirectTo('items')">Go to Items
+              List</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3">
+              <div class="view_left">
+                <img [src]="mediaBase + '/images/item/thumb/' + itemInfo.thumb" />
+              </div>
+            </div>
+            <div class="col-md-9">
+              <div class="view_right">
+                <div class="view_right_row clearfix">
+                  <div class="view_right_label">Item Name</div>
+                  <div class="view_right_sep">:</div>
+                  <div class="view_right_value view_right_value_title">{{itemInfo.name}}</div>
+                </div>
+                <div class="view_right_row clearfix">
+                  <div class="view_right_label">Category</div>
+                  <div class="view_right_sep">:</div>
+                  <div class="view_right_value">{{itemInfo.category_id.title}}</div>
+                </div>
+                <div class="view_right_row clearfix">
+                  <div class="view_right_label">Created By</div>
+                  <div class="view_right_sep">:</div>
+                  <div class="view_right_value">
+                    <span *ngIf="itemInfo.author_id.first_name.length>0">
+                      {{itemInfo.author_id.first_name + " " +
+                      itemInfo.author_id.last_name}}
+                    </span>
+                    <span *ngIf="itemInfo.author_id.first_name.length==0">
+                      {{itemInfo.author_id.username}}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="view_right_row clearfix" *ngIf="itemInfo.copies==1">
+                  <div class="view_right_label">Owner</div>
+                  <div class="view_right_sep">:</div>
+                  <div class="view_right_value">
+                    <span *ngIf="itemInfo.current_owner.first_name.length>0">
+                      {{itemInfo.current_owner.first_name + " " +
+                      itemInfo.current_owner.last_name}}
+                    </span>
+                    <span *ngIf="itemInfo.current_owner.first_name.length==0">
+                      {{itemInfo.current_owner.username}}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="view_right_row clearfix" *ngIf="itemInfo.copies==1">
+                  <div class="view_right_label">Current Price</div>
+                  <div class="view_right_sep">:</div>
+                  <div class="view_right_value" *ngIf="!itemInfo.has_offer">{{itemInfo.price}} ETH</div>
+                  <div class="view_right_value" *ngIf="itemInfo.has_offer">{{itemInfo.offer_price}} ETH</div>
+                </div> 
+
+                <div class="view_right_row clearfix noborder" *ngIf="itemInfo.copies==1">
+                  <div class="view_right_label">Description</div>
+                  <div class="view_right_sep">:</div>
+                  <div class="view_right_value view_right_value_title">{{itemInfo.description}}</div>
+                </div>
+
+                <div class="view_right_row clearfix noborder" *ngIf="itemInfo.copies>1">
+                  <div class="view_right_label">Copies</div>
+                  <div class="view_right_sep">:</div>
+                  <div class="view_right_value view_right_value_title">{{itemInfo.copies}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <table class="table table-bordered table-striped table-sm" *ngIf="itemInfoChild.length>0">
+          <thead>
+            <tr>
+              <th class="imagetd">Image</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Price</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of itemInfoChild">
+              <td class="imagetd">
+                <img [src]="itemMediaBase +item.thumb" *ngIf="item.thumb" />
+                <img [src]="mediaBase + '/images/user/nouser.jpg'" *ngIf="!item.thumb" />
+              </td>
+              <td class="nametd">
+                <span *ngIf="item.name && item.parent_id">
+                  {{item.name}}
+                </span>
+                <span *ngIf="item.name && !item.parent_id">
+                  {{item.name}} #{{item.copies}}
+                </span>
+              </td>
+              <td class="nametd">
+                <span *ngIf="item.description">
+                  {{item.description}}
+                </span>
+              </td>
+              <td class="nametd">
+                <span *ngIf="item.price">
+                  {{item.price}}
+                </span>
+              </td>
+              <td class="nametd">
+                <span *ngIf="item.current_owner.first_name.length>0">
+                  {{item.current_owner.first_name + " " +
+                  item.current_owner.last_name}}
+                </span>
+                <span *ngIf="item.current_owner.first_name.length==0">
+                  {{item.current_owner.username}}
+                </span>
+              </td>
+              <td class="nametd">
+                <span *ngIf="item.status">
+                  {{item.status}}
+                </span>
+              </td>
+              <td class="nametd">
+                <span *ngIf="item.create_date">
+                  {{item.create_date | amDateFormat:'LL'}}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="itemInfoChild.length==0 && loading == false">
+              <td colspan="7">
+                <alert type="info" ng-reflect-type="info">
+                  <div role="alert" class="alert alert-info" ng-reflect-ng-class="">
+                    <strong>Oops!</strong> No Data Found
+                  </div>
+                </alert>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <nav>
+          <ul class="pagination">
+            <li class="page-item" *ngIf="page!=1"><a class="page-link" href="javascript:void(0)"
+                (click)="prevPage()">Prev</a></li>
+            <li class="page-item" *ngIf="hasNextPage"><a class="page-link" href="javascript:void(0)"
+                (click)="nextPage()">Next</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div bsModal #priceModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Update price</h4>
+        <button type="button" class="close" (click)="hidePriceModal()" aria-label="Close">
+          <span aria-hidden="true"><i class="cil-x"></i></span>
+        </button>
+      </div>
+      <div class="modal-body" *ngIf="priceItemInfo">
+        <div *ngIf="!onlyFixedPrice">
+          <div class="form-group">
+            <label for="type">Offer</label>
+            <input type="checkbox" (change)="onChange($event);" [(ngModel)]="fixedOfferInput" value="1">
+          </div>
+          <div class="form-group" *ngIf="offerActive">
+            <label for="type">Minimum bid price<i class="fa fa-asterisk"></i></label>
+            <input type="text" class="form-control" placeholder="Enter min bid price" [(ngModel)]="fixedPriceInput" />
+          </div>
+          <div class="form-group" *ngIf="offerActive">
+            <label for="type">No.of days offer valid <i class="fa fa-asterisk"></i></label>
+            <mat-form-field appearance="fill">
+              <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                <input matStartDate formControlName="start" placeholder="Start date">
+                <input matEndDate formControlName="end" placeholder="End date">
+              </mat-date-range-input>
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+              <mat-error *ngIf="range.controls.start.hasError('matStartDateInvalid')">Invalid start date</mat-error>
+              <mat-error *ngIf="range.controls.end.hasError('matEndDateInvalid')">Invalid end date</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="form-group" *ngIf="!offerActive">
+            <label for="type">Price<i class="fa fa-asterisk"></i></label>
+            <input type="text" class="form-control" placeholder="Enter price" [(ngModel)]="fixedPriceInput" />
+          </div>
+        </div>
+        <div *ngIf="onlyFixedPrice">
+          <div class="form-group">
+            <label for="type">Price<i class="fa fa-asterisk"></i></label>
+            <input type="text" class="form-control" placeholder="Enter price" [(ngModel)]="fixedPriceInput" />
+          </div>
+        </div>
+        </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="hidePriceModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="updatePriceAction()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
